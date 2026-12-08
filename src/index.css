@@ -1,0 +1,137 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Nunito", ui-sans-serif, system-ui, sans-serif;
+
+  --color-cream: #FAF6F0;
+  --color-oat: #F2E8DC;
+  --color-linen: #E8DAC8;
+  --color-terracotta: #E88D67;
+  --color-terracotta-deep: #D27049;
+  --color-peach: #F9D8C7;
+  --color-sage: #8EA88E;
+  --color-sage-soft: #E3ECE1;
+  --color-twilight: #262947;
+  --color-twilight-soft: #3B3F6B;
+  --color-espresso: #3B2F2F;
+  --color-cocoa: #6D5B55;
+  --color-sunlight: #F4B942;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    background-color: #EFE7DC;
+    color: var(--color-espresso);
+  }
+
+  h1, h2, h3, .font-serif-display {
+    font-family: var(--font-display);
+  }
+}
+
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes giftBounce {
+  0%, 100% {
+    transform: translateY(0) scale(1, 1);
+  }
+  30% {
+    transform: translateY(-7px) scale(0.97, 1.04);
+  }
+  55% {
+    transform: translateY(0) scale(1.04, 0.96);
+  }
+  75% {
+    transform: translateY(-3px) scale(0.99, 1.02);
+  }
+}
+
+@keyframes gentlePulse {
+  0%, 100% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes rainFall {
+  0% {
+    transform: translateY(-10px);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.8;
+  }
+  100% {
+    transform: translateY(42px);
+    opacity: 0;
+  }
+}
+
+@keyframes sparkleBurst {
+  0% {
+    transform: scale(0.4) translateY(8px);
+    opacity: 0;
+  }
+  40% {
+    transform: scale(1.12) translateY(-6px);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) translateY(-18px);
+    opacity: 0;
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 3.6s ease-in-out infinite;
+}
+
+.animate-gift-bounce {
+  animation: giftBounce 2s ease-in-out infinite;
+}
+
+.animate-gentle-pulse {
+  animation: gentlePulse 2.8s ease-in-out infinite;
+}
+
+.animate-rain {
+  animation: rainFall 1.3s linear infinite;
+}
+
+.animate-sparkle-burst {
+  animation: sparkleBurst 1.6s ease-out forwards;
+}
+
+/* Subtle custom scrollbar inside mobile viewport */
+.nook-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+.nook-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.nook-scroll::-webkit-scrollbar-thumb {
+  background: rgba(109, 91, 85, 0.22);
+  border-radius: 9999px;
+}
