@@ -1,5 +1,5 @@
 import React from 'react';
-import { CloudMoon, RotateCcw, Smartphone, Sparkles } from 'lucide-react';
+import { CloudMoon, RotateCcw, Sparkles, Volume2, VolumeX } from 'lucide-react';
 import { useCouple } from '../store/coupleStore';
 import type { PartnerId } from '../types/nook';
 
@@ -8,37 +8,24 @@ export const DevSwitcherBar: React.FC = () => {
     state,
     activePartner,
     setActivePartner,
+    soundOn,
+    toggleSound,
     addDevXp,
     toggleLdrMode,
     resetPrototype,
     getUnreadBadgeCount,
   } = useCouple();
 
-  const partners: { id: PartnerId; label: string; city: string; dot: string }[] = [
-    { id: 'maya', label: "Maya's Phone", city: state.partners.maya.city, dot: '#E88D67' },
-    { id: 'alex', label: "Alex's Phone", city: state.partners.alex.city, dot: '#6F8F72' },
+  const partners: { id: PartnerId; label: string; dot: string }[] = [
+    { id: 'maya', label: 'Maya', dot: '#E88D67' },
+    { id: 'alex', label: 'Alex', dot: '#6F8F72' },
   ];
 
   return (
-    <header className="sticky top-0 z-30 border-b border-[#E3D5C4] bg-[#FAF6F0]/92 backdrop-blur-md">
-      <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-2.5 px-4 py-2.5">
-        {/* Brand pill */}
-        <div className="flex items-center gap-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#E88D67] font-serif-display text-base font-bold text-white shadow-xs">
-            N
-          </span>
-          <div className="leading-tight">
-            <p className="font-serif-display text-sm font-semibold text-[#3B2F2F]">
-              Nook <span className="font-sans text-[11px] font-bold text-[#9A8174]">• Prototype M1</span>
-            </p>
-            <p className="text-[10px] font-semibold text-[#8A7469]">
-              Live two-partner local sync
-            </p>
-          </div>
-        </div>
-
-        {/* Live Perspective Switcher */}
-        <div className="flex items-center gap-1 rounded-2xl border border-[#E4D6C5] bg-[#EFE6DA] p-1">
+    <header className="sticky top-0 z-30 border-b border-[#E3D5C4] bg-[#FAF6F0]/95 backdrop-blur-md">
+      <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-3 py-2">
+        {/* Live Maya / Alex Switcher (Compact & thumb-friendly on iPhone) */}
+        <div className="flex items-center gap-1 rounded-2xl border border-[#E4D6C5] bg-[#EFE6DA] p-0.5">
           {partners.map((p) => {
             const isActive = activePartner === p.id;
             const badge = getUnreadBadgeCount(p.id);
@@ -53,14 +40,10 @@ export const DevSwitcherBar: React.FC = () => {
                     : 'text-[#7A665C] hover:text-[#3B2F2F]'
                 }`}
               >
-                <span
-                  className="h-2.5 w-2.5 rounded-full"
-                  style={{ backgroundColor: p.dot }}
-                />
-                <Smartphone className="h-3.5 w-3.5 opacity-70" />
+                <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: p.dot }} />
                 <span>{p.label}</span>
                 {badge > 0 && (
-                  <span className="ml-0.5 flex h-4.5 min-w-[18px] items-center justify-center rounded-full bg-[#E88D67] px-1 text-[10px] font-extrabold text-white shadow-xs">
+                  <span className="flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#E88D67] px-1 text-[9.5px] font-extrabold text-white">
                     {badge}
                   </span>
                 )}
@@ -69,38 +52,48 @@ export const DevSwitcherBar: React.FC = () => {
           })}
         </div>
 
-        {/* Dev Playtest Controls */}
+        {/* Playtest Controls */}
         <div className="flex items-center gap-1.5">
           <button
             type="button"
-            onClick={toggleLdrMode}
-            className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-[11px] font-extrabold transition ${
-              state.isLdrMode
-                ? 'border-[#C8CEE6] bg-[#EEF0FA] text-[#42487A]'
-                : 'border-[#E4D6C5] bg-[#FFFDF9] text-[#6D5B55]'
-            }`}
-            title="Toggle Split-Sky LDR window"
+            onClick={() => addDevXp(80)}
+            className="inline-flex items-center gap-1 rounded-xl bg-[#3B2F2F] px-2.5 py-1.5 text-[11px] font-extrabold text-[#FCE29C] shadow-xs active:scale-95"
+            title="Add +80 Bond XP & +40 Sunlight"
           >
-            <CloudMoon className="h-3.5 w-3.5" />
-            {state.isLdrMode ? 'LDR Split-Sky' : 'Same City'}
+            <Sparkles className="h-3 w-3" />
+            <span>+80 XP</span>
           </button>
 
           <button
             type="button"
-            onClick={() => addDevXp(80)}
-            className="inline-flex items-center gap-1 rounded-xl bg-[#3B2F2F] px-2.5 py-1.5 text-[11px] font-extrabold text-[#FCE29C] shadow-xs transition hover:bg-[#4F3F3F] active:scale-95"
-            title="Boost Bond XP to preview Mochi stages & Starlit Balcony"
+            onClick={toggleLdrMode}
+            className={`inline-flex items-center justify-center rounded-xl border p-1.5 transition ${
+              state.isLdrMode
+                ? 'border-[#C8CEE6] bg-[#EEF0FA] text-[#42487A]'
+                : 'border-[#E4D6C5] bg-[#FFFDF9] text-[#6D5B55]'
+            }`}
+            title={state.isLdrMode ? 'LDR Split-Sky On' : 'Same City Sky'}
+            aria-label="Toggle Split-Sky Weather"
           >
-            <Sparkles className="h-3.5 w-3.5" />
-            +80 Bond XP
+            <CloudMoon className="h-3.5 w-3.5" />
+          </button>
+
+          <button
+            type="button"
+            onClick={toggleSound}
+            className="inline-flex items-center justify-center rounded-xl border border-[#E4D6C5] bg-[#FFFDF9] p-1.5 text-[#6D5B55]"
+            title={soundOn ? 'Sound On' : 'Sound Muted'}
+            aria-label="Toggle Sound"
+          >
+            {soundOn ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
           </button>
 
           <button
             type="button"
             onClick={resetPrototype}
-            className="inline-flex items-center justify-center rounded-xl border border-[#E4D6C5] bg-[#FFFDF9] p-1.5 text-[#7D6A62] transition hover:bg-[#F5ECE2]"
-            title="Reset prototype state"
-            aria-label="Reset prototype state"
+            className="inline-flex items-center justify-center rounded-xl border border-[#E4D6C5] bg-[#FFFDF9] p-1.5 text-[#7D6A62]"
+            title="Reset Prototype"
+            aria-label="Reset Prototype"
           >
             <RotateCcw className="h-3.5 w-3.5" />
           </button>

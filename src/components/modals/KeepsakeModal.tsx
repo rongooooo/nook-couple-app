@@ -8,6 +8,23 @@ interface KeepsakeModalProps {
 }
 
 export const KeepsakeModal: React.FC<KeepsakeModalProps> = ({ keepsake, onClose }) => {
+  const iconEmoji =
+    keepsake.icon === 'sprout'
+      ? '🌱'
+      : keepsake.icon === 'heart'
+        ? '💛'
+        : keepsake.icon === 'gift'
+          ? '🎁'
+          : keepsake.icon === 'prompt'
+            ? '💌'
+            : keepsake.icon === 'rose'
+              ? '🌹'
+              : keepsake.icon === 'radio'
+                ? '📻'
+                : keepsake.icon === 'noodle'
+                  ? '🍜'
+                  : '🌙';
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#231B18]/50 p-4 backdrop-blur-[2px]">
       <div className="relative w-full max-w-[330px] rounded-[28px] border border-[#EADBC9] bg-[#FAF6F0] p-5 shadow-2xl">
@@ -24,17 +41,7 @@ export const KeepsakeModal: React.FC<KeepsakeModalProps> = ({ keepsake, onClose 
           className="flex h-14 w-14 items-center justify-center rounded-2xl text-2xl text-white shadow-xs"
           style={{ backgroundColor: keepsake.accent }}
         >
-          {keepsake.icon === 'sprout'
-            ? '🌱'
-            : keepsake.icon === 'heart'
-              ? '💛'
-              : keepsake.icon === 'gift'
-                ? '🎁'
-                : keepsake.icon === 'prompt'
-                  ? '💌'
-                  : keepsake.icon === 'rose'
-                    ? '🌹'
-                    : '🌙'}
+          {iconEmoji}
         </div>
 
         <p className="mt-3 text-[10px] font-extrabold uppercase tracking-wider text-[#9A8174]">

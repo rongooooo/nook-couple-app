@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
 import { Heart, Sparkles } from 'lucide-react';
 import { SURPRISE_DROP_CATALOG } from '../../data/catalog';
+import { sfx } from '../../lib/sound';
 import type { PlacedGift } from '../../types/nook';
 
 interface GiftUnboxModalProps {
   gift: PlacedGift;
   senderName: string;
-  onCompleteUnbox: (giftId: string) => void;
+  onCompleteUnbox: (giftId: string, forgiveChoice?: 'forgiven' | 'teased') => void;
   onClose: () => void;
 }
 
@@ -20,6 +21,8 @@ export const GiftUnboxModal: React.FC<GiftUnboxModalProps> = ({
   const drop = SURPRISE_DROP_CATALOG.find((d) => d.id === gift.dropId);
 
   if (!drop) return null;
+
+  const isWhiteFlag = drop.roomVisual === 'white-flag';
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#231B18]/55 p-4 backdrop-blur-[3px]">
@@ -52,7 +55,10 @@ export const GiftUnboxModal: React.FC<GiftUnboxModalProps> = ({
 
             <button
               type="button"
-              onClick={() => setUnwrapped(true)}
+              onClick={() => {
+                sfx.celebrate();
+                setUnwrapped(true);
+              }}
               className="mt-5 w-full rounded-2xl bg-[#E88D67] py-3 text-xs font-extrabold text-white shadow-sm transition hover:bg-[#D27049] active:scale-[0.98]"
             >
               Untie the Ribbon 🎀
@@ -97,14 +103,36 @@ export const GiftUnboxModal: React.FC<GiftUnboxModalProps> = ({
               </p>
             </div>
 
-            <button
-              type="button"
-              onClick={() => onCompleteUnbox(gift.id)}
-              className="mt-5 flex w-full items-center justify-center gap-1.5 rounded-2xl bg-[#E88D67] py-3 text-xs font-extrabold text-white shadow-sm transition hover:bg-[#D27049] active:scale-[0.98]"
-            >
-              <Heart className="h-3.5 w-3.5 fill-current" />
-              Keep in Our Nook & Memory Shelf
-            </button>
+            {isWhiteFlag ? (
+              <div className="mt-5 space-y-2">
+                <button
+                  type="button"
+                  onClick={() => onCompleteUnbox(gift.id, 'forgiven')}
+                  className="flex w-full items-center justify-center gap-1.5 rounded-2xl bg-[#E88D67] py-3 text-xs font-extrabold text-white shadow-sm transition hover:bg-[#D27049] active:scale-[0.98]"
+                >
+                  <Heart className="h-3.5 w-3.5 fill-current" />
+                  Okay fine, come here 💛 (Forgive)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onCompleteUnbox(gift.id, 'teased')}
+                  className="w-full rounded-2xl border border-[#E5D7C6] bg-[#FFFDF9] py-2.5 text-xs font-extrabold text-[#7A5644] transition hover:bg-[#F5ECE2]"
+                >
+                  Hmm... throw in boba too 😤
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => onCompleteUnbox(gift.id)}
+                className="mt-5 flex w-full items-center justify-center gap-1.5 rounded-2xl bg-[#E88D67] py-3 text-xs font-extrabold text-white shadow-sm transition hover:bg-[#D27049] active:scale-[0.98]"
+              >
+                <Heart className="h-3.5 w-3.5 fill-current" />
+                {drop.roomVisual === 'boba-iou'
+                  ? 'Save Coupon to My Wallet 🧋'
+                  : 'Keep in Our Nook & Memory Shelf'}
+              </button>
+            )}
           </>
         )}
       </div>

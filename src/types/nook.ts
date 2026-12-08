@@ -1,6 +1,13 @@
 export type PartnerId = 'maya' | 'alex';
 
-export type AppTab = 'nook' | 'prompt' | 'shop' | 'world';
+export type ActiveModal =
+  | null
+  | 'play'
+  | 'kitchen'
+  | 'doodle'
+  | 'shop'
+  | 'care'
+  | 'plus';
 
 export type MoodId = 'cozy' | 'missing' | 'rough' | 'hungry' | 'pouty';
 
@@ -23,6 +30,9 @@ export interface PartnerProfile {
   avatarBg: string;
   accentColor: string;
   comfortFood: string;
+  /** Live room coordinates in percentages (12..88 x, 56..86 y) */
+  pos: { x: number; y: number };
+  speechBubble: string | null;
 }
 
 export interface RoomDecorItem {
@@ -37,8 +47,7 @@ export interface RoomDecorItem {
     | 'lights'
     | 'tea'
     | 'vinyl'
-    | 'mochi-hat'
-    | 'mochi-scarf';
+    | 'mochi-hat';
   badge?: string;
 }
 
@@ -50,7 +59,7 @@ export interface SurpriseDropItem {
   priceUsd: number;
   kind: 'surprise' | 'peace-offering';
   icon: string;
-  roomVisual: 'rose-vase' | 'lantern-jar' | 'boba-iou' | 'blanket-fort' | 'matcha-box';
+  roomVisual: 'rose-vase' | 'lantern-jar' | 'boba-iou' | 'blanket-fort' | 'white-flag';
   recipientHeadline: string;
   defaultNote: string;
 }
@@ -63,6 +72,17 @@ export interface PlacedGift {
   note: string;
   sentAt: string;
   openedAt: string | null;
+  forgivenStatus?: 'pending' | 'forgiven' | 'teased';
+}
+
+export interface IouCoupon {
+  id: string;
+  title: string;
+  fromPartner: PartnerId;
+  toPartner: PartnerId;
+  note: string;
+  icon: string;
+  redeemedAt: string | null;
 }
 
 export interface MemoryKeepsake {
@@ -70,9 +90,9 @@ export interface MemoryKeepsake {
   title: string;
   dateLabel: string;
   note: string;
-  icon: 'sprout' | 'heart' | 'gift' | 'prompt' | 'moon' | 'rose';
+  icon: 'sprout' | 'heart' | 'gift' | 'prompt' | 'moon' | 'rose' | 'radio' | 'noodle';
   accent: string;
-  source: 'coop' | 'prompt' | 'gift' | 'goodnight' | 'milestone';
+  source: 'coop' | 'prompt' | 'gift' | 'goodnight' | 'milestone' | 'mindsync' | 'kitchen';
 }
 
 export interface PromptAnswer {
@@ -90,12 +110,70 @@ export interface DailyPromptEntry {
   rewardClaimed: boolean;
 }
 
+/** Mind Sync (Wavelength-style psychic duel) */
+export interface MindSyncRound {
+  id: string;
+  leftLabel: string;
+  rightLabel: string;
+  setter: PartnerId;
+  guesser: PartnerId;
+  /** Secret bullseye target 12..88 */
+  targetValue: number;
+  clue: string | null;
+  guessValue: number | null;
+  score: number | null;
+  verdict: string | null;
+  completedAt: string | null;
+}
+
+/** Midnight Kitchen (2-Step Co-op Timing Cooking) */
+export interface KitchenSession {
+  phase: 'idle' | 'awaiting-partner' | 'done';
+  starter: PartnerId | null;
+  starterIngredients: string[];
+  starterTimingScore: number; // 0..100
+  finisher: PartnerId | null;
+  finisherTopping: string | null;
+  finisherTimingScore: number;
+  lastDish: CookedDish | null;
+}
+
+export interface CookedDish {
+  id: string;
+  name: string;
+  emoji: string;
+  stars: 1 | 2 | 3 | 4 | 5;
+  isCursed: boolean;
+  ingredients: string[];
+  mochiReview: string;
+  cookedAt: string;
+}
+
+/** Doodle & iOS Lock Screen Widget */
+export interface DoodleNote {
+  id: string;
+  author: PartnerId;
+  imageDataUrl: string | null;
+  caption: string;
+  sticker: string;
+  createdAt: string;
+}
+
+export interface FridgeMagnet {
+  id: string;
+  text: string;
+  category: 'date' | 'countdown' | 'todo';
+  color: string;
+  done: boolean;
+  author: PartnerId;
+}
+
 export interface MochiCareState {
-  /** Each partner can contribute 50% of daily care. Together = 100% Co-op Synergy Burst. */
   fedBy: Record<PartnerId, boolean>;
   synergyCompletedToday: boolean;
   lastSynergyAt: string | null;
-  lastInteractionMessage: string;
+  moodLabel: string;
+  petCount: number;
 }
 
 export interface GoodnightState {
@@ -109,7 +187,6 @@ export interface CouplePlusState {
   plan: 'monthly' | 'annual' | null;
   giftedBy: PartnerId | null;
   activatedAt: string | null;
-  /** Tracks whether the partner who DID NOT buy it has seen the romantic Hero Celebration modal */
   partnerCelebrationSeen: boolean;
   streakShields: number;
 }
@@ -126,22 +203,32 @@ export interface CoupleState {
   inviteCode: string;
   coupleName: string;
   daysTogether: number;
+  nextMeetDays: number;
   isLdrMode: boolean;
   streakCount: number;
   sunlightBalance: number;
   bondXp: number;
+  psychicSyncAvg: number;
   activeChapter: ChapterId;
   partners: Record<PartnerId, PartnerProfile>;
   mochi: MochiCareState;
   goodnight: GoodnightState;
   ownedDecorIds: string[];
   placedDecorIds: string[];
+  /** Custom user-dragged coordinates for placed decor items */
+  decorOffsets: Record<string, { x: number; y: number }>;
   gifts: PlacedGift[];
+  coupons: IouCoupon[];
   keepsakes: MemoryKeepsake[];
   prompts: DailyPromptEntry[];
   activePromptIndex: number;
+  mindSync: MindSyncRound;
+  mindSyncHistory: MindSyncRound[];
+  kitchen: KitchenSession;
+  cookbook: CookedDish[];
+  doodles: DoodleNote[];
+  fridgeMagnets: FridgeMagnet[];
   couplePlus: CouplePlusState;
-  /** Tracks the latest subtle activity banner for the other partner */
   lastPartnerPing: {
     from: PartnerId;
     message: string;
